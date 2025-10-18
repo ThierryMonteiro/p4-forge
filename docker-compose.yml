@@ -1,0 +1,50 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  # Serviço do Backend (API FastAPI)
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"  # Expõe a porta da API para o host
+    volumes:
+      - ./backend:/app  # Monta o código local para live-reloading
+    env_file:
+      - ./.env  # Carrega as variáveis de ambiente do arquivo .env
+    depends_on:
+      - db  # Garante que o banco de dados inicie antes do backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Serviço do Frontend (React/Vue servido com Nginx)
+  #frontend:
+  ##  build:
+   #   context: ./frontend
+   # ports:
+    #  - "3000:3000"  # Expõe a porta do frontend para o host
+    #volumes:
+     # - ./frontend/src:/app/src # Monta o código local para live-reloading
+    #depends_on:
+    #  - backend # O frontend depende da API para funcionar
+
+  # Serviço do Banco de Dados PostgreSQL
+  db:
+    image: postgres:14-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/  # Volume para persistir os dados
+    env_file:
+      - ./.env  # Carrega as variáveis do DB (usuário, senha)
+    ports:
+      - "5432:5432" # Expõe a porta do DB para debug (opcional)
+
+  # Serviço de Compilação P4
+  # Nota: Este serviço não é executado continuamente.
+  # O backend irá iniciá-lo sob demanda usando o SDK do Docker.
+  # A definição aqui serve para construir a imagem 'p4-forge_compiler'.
+  #compiler:
+   # build:
+    #  context: ./compiler
+
+volumes:
+  # Volume nomeado para persistir os dados do PostgreSQL
+  postgres_data:

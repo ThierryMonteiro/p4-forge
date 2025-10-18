@@ -1,0 +1,20 @@
+pydantic
+fastapi~=0.118.0
+# backend/requirements.txt
+
+# FastAPI framework
+
+# ASGI server to run FastAPI
+uvicorn[standard]
+
+# Database ORM and PostgreSQL driver
+sqlalchemy
+psycopg2-binary
+
+# Environment variable management
+python-dotenv
+
+# For P4Runtime communication
+#grpcio
+#grpcio-tools
+#p4runtime-shell
